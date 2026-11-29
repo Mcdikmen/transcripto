@@ -66,4 +66,4 @@ begin
   Result := WizardSilent and (ExpandConstant('{param:relaunch|0}') = '1');
 end;
 
-; Transcripts, settings, the downloaded model and GPU libraries are user data and are kept on uninstall.
+// Transcripts, settings, the downloaded model and GPU libraries are user data and are kept on uninstall.

@@ -10,6 +10,7 @@ import shutil
 import sys
 import threading
 import tkinter as tk
+import webbrowser
 from dataclasses import dataclass
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
@@ -19,6 +20,7 @@ from .config import (DEFAULT_RECORDINGS_DIR, DEFAULT_TRANSCRIPTS_DIR, DEVICES, I
                      Config, ensure_dirs, load_config, save_config)
 from .i18n import TRANSCRIPTION_LANGUAGES, Translator, available_ui_languages, ui_language_name
 from .recorder import Recorder, Recording
+from . import updater
 
 log = logging.getLogger(__name__)
 
@@ -176,6 +178,20 @@ class SettingsDialog(tk.Toplevel):
         self.refresh_gpu()
         row += 1
 
+        # Updates
+        upd = ttk.LabelFrame(frm, text=t("settings_updates"), padding=10)
+        upd.grid(row=row, column=0, columnspan=3, sticky="ew", pady=(10, 0))
+        upd.columnconfigure(0, weight=1)
+        self.check_updates_var = tk.BooleanVar(value=self.cfg.check_updates)
+        ttk.Checkbutton(upd, text=t("settings_check_updates"), variable=self.check_updates_var).grid(
+            row=0, column=0, columnspan=2, sticky="w")
+        self.update_label = ttk.Label(upd, wraplength=330)
+        self.update_label.grid(row=1, column=0, sticky="w", pady=(6, 0))
+        self.update_btn = ttk.Button(upd, text=t("update_check_now"), command=lambda: app.check_updates(manual=True))
+        self.update_btn.grid(row=1, column=1, sticky="e", pady=(6, 0), padx=(8, 0))
+        self.refresh_update()
+        row += 1
+
         # Footer
         foot = ttk.Frame(frm)
         foot.grid(row=row, column=0, columnspan=3, sticky="ew", pady=(14, 0))
@@ -209,6 +225,11 @@ class SettingsDialog(tk.Toplevel):
         else:
             self.gpu_label.config(text=t("gpu_none"))
 
+    def refresh_update(self) -> None:
+        text = self.app.update_message or self.app.t("version", version=__version__)
+        self.update_label.config(text=text)
+        self.update_btn.config(state="disabled" if self.app.update_busy else "normal")
+
     def _browse(self, var: tk.StringVar) -> None:
         chosen = filedialog.askdirectory(parent=self, initialdir=var.get() or str(Path.home()))
         if chosen:
@@ -233,6 +254,7 @@ class SettingsDialog(tk.Toplevel):
 
         cfg.transcripts_dir, cfg.recordings_dir = transcripts, recordings
         cfg.delete_audio_after = self.delete_var.get()
+        cfg.check_updates = self.check_updates_var.get()
         cfg.model, cfg.device, cfg.ui_language = model, device, ui_language
         save_config(cfg)
         log.info("Settings saved")
@@ -256,6 +278,10 @@ class App:
         self.last_transcript: Path | None = None
         self.settings: SettingsDialog | None = None
         self.gpu_state = {"downloading": False, "progress": 0.0, "error": "", "just_installed": False}
+        self.update_info: updater.UpdateInfo | None = None
+        self.update_message = ""   # last update-check result, shown in Settings
+        self.update_busy = False   # a check or download is running
+        self.updating = False      # installer download in progress: block recording
 
         self.root = tk.Tk()
         self._set_icon()
@@ -268,6 +294,8 @@ class App:
         self._build()
         self.worker.start()
         self.root.after(100, self._tick)
+        if self.cfg.check_updates:
+            self.root.after(3000, self.check_updates)
 
     def _set_icon(self) -> None:
         if ICON_PATH.is_file():
@@ -313,8 +341,20 @@ class App:
         self.status = ttk.Label(frm, text=self._status_text or t("status_idle"), wraplength=WRAP)
         self.status.grid(row=5, column=0, columnspan=2, sticky="w")
 
+        self.banner = ttk.Frame(frm, padding=(10, 8), style="Banner.TFrame")
+        style = ttk.Style(self.root)
+        style.configure("Banner.TFrame", background="#ede9fe")
+        style.configure("Banner.TLabel", background="#ede9fe", foreground="#4c1d95")
+        self.banner_label = ttk.Label(self.banner, style="Banner.TLabel", wraplength=WRAP - 20)
+        self.banner_label.grid(row=0, column=0, columnspan=2, sticky="w")
+        self.banner_btn = ttk.Button(self.banner, command=self.install_update)
+        self.banner_btn.grid(row=1, column=0, sticky="w", pady=(6, 0))
+        ttk.Button(self.banner, text=t("update_whats_new"), command=self._open_release_page).grid(
+            row=1, column=1, sticky="w", pady=(6, 0), padx=(6, 0))
+        self._refresh_banner()
+
         links = ttk.Frame(frm)
-        links.grid(row=6, column=0, columnspan=2, sticky="ew", pady=(10, 0))
+        links.grid(row=7, column=0, columnspan=2, sticky="ew", pady=(10, 0))
         self.open_btn = ttk.Button(links, text=t("open_transcript"), command=self._open_last,
                                    state="normal" if self.last_transcript else "disabled")
         self.open_btn.pack(side="left")
@@ -323,7 +363,7 @@ class App:
         self.settings_btn.pack(side="right")
 
         ttk.Label(frm, text=t("consent_note"), foreground="#777", wraplength=WRAP).grid(
-            row=7, column=0, columnspan=2, sticky="w", pady=(10, 0))
+            row=8, column=0, columnspan=2, sticky="w", pady=(10, 0))
 
         if self.recorder.active:
             self._set_recording_ui(True)
@@ -339,11 +379,23 @@ class App:
         self.lang_box.current(self.lang_codes.index(lang_code))
         self.progress["value"] = progress
 
+    def _refresh_banner(self) -> None:
+        info = self.update_info
+        if not info:
+            self.banner.grid_forget()
+            return
+        self.banner_label.config(text=self.t("update_available", version=info.version))
+        self.banner_btn.config(
+            text=self.t("update_now") if updater.can_self_update() else self.t("update_download"),
+            state="disabled" if self.updating or self.recorder.active else "normal")
+        self.banner.grid(row=6, column=0, columnspan=2, sticky="ew", pady=(10, 0))
+
     def _set_recording_ui(self, recording: bool) -> None:
         self.rec_btn.config(text=self.t("stop") if recording else self.t("start"))
         self.mic_check.config(state="disabled" if recording else "normal")
         self.lang_box.config(state="disabled" if recording else "readonly")
         self.settings_btn.config(state="disabled" if recording else "normal")
+        self._refresh_banner()
 
     # ---------- actions ----------
     def _remember_language(self, _event=None) -> None:
@@ -355,6 +407,8 @@ class App:
 
     def _toggle(self) -> None:
         if not self.recorder.active:
+            if self.updating:
+                return
             if self.settings is not None and self.settings.winfo_exists():
                 self.settings.destroy()
             try:
@@ -402,6 +456,55 @@ class App:
             self.settings.lift()
             return
         self.settings = SettingsDialog(self)
+
+    # ---------- updates ----------
+    def check_updates(self, manual: bool = False) -> None:
+        if self.update_busy:
+            return
+        self.update_busy = True
+        if manual:
+            self.update_message = self.t("update_checking")
+            self._refresh_settings_update()
+
+        def run() -> None:
+            try:
+                self.events.put(("update", updater.check(), manual))
+            except Exception as exc:
+                log.warning("Update check failed: %s", exc)
+                self.events.put(("update_error", str(exc), manual))
+
+        threading.Thread(target=run, name="update-check", daemon=True).start()
+
+    def _open_release_page(self) -> None:
+        webbrowser.open(self.update_info.page_url if self.update_info else updater.RELEASES_PAGE)
+
+    def install_update(self) -> None:
+        info = self.update_info
+        if not info:
+            return
+        if not updater.can_self_update() or not info.setup_url:
+            self._open_release_page()  # portable or source install: let the user download it
+            return
+        if self.recorder.active or self.worker.busy or any(j is not PREFETCH for j in list(self.worker.jobs.queue)):
+            self._set_status(self.t("update_busy"))
+            return
+        self.updating = self.update_busy = True
+        self.rec_btn.config(state="disabled")
+        self._refresh_banner()
+
+        def run() -> None:
+            try:
+                path = updater.download(info, on_progress=lambda p: self.events.put(("update_progress", p)))
+                self.events.put(("update_ready", path))
+            except Exception as exc:
+                log.exception("Update download failed")
+                self.events.put(("update_failed", str(exc)))
+
+        threading.Thread(target=run, name="update-download", daemon=True).start()
+
+    def _refresh_settings_update(self) -> None:
+        if self.settings is not None and self.settings.winfo_exists():
+            self.settings.refresh_update()
 
     def start_gpu_download(self) -> None:
         if self.gpu_state["downloading"]:
@@ -479,6 +582,38 @@ class App:
         elif kind == "gpu_error":
             self.gpu_state.update(downloading=False, error=event[1])
             self._refresh_settings_gpu()
+        elif kind == "update":
+            _, info, manual = event
+            self.update_busy = False
+            self.update_info = info
+            self.update_message = (self.t("update_available", version=info.version) if info
+                                   else self.t("update_latest", version=__version__))
+            self._refresh_banner()
+            self._refresh_settings_update()
+        elif kind == "update_error":
+            _, message, manual = event
+            self.update_busy = False
+            self.update_message = self.t("update_check_failed", message=message)
+            self._refresh_settings_update()
+        elif kind == "update_progress":
+            self.progress["value"] = event[1]
+            self._set_status(self.t("update_downloading", percent=int(event[1] * 100)))
+        elif kind == "update_ready":
+            self._set_status(self.t("update_installing"))
+            try:
+                updater.launch_installer(event[1])
+            except Exception as exc:
+                log.exception("Could not start the installer")
+                self._handle(("update_failed", str(exc)))
+                return
+            # Quit so the installer can replace our files; it starts the new version when done.
+            self.root.after(500, self.root.destroy)
+        elif kind == "update_failed":
+            self.updating = self.update_busy = False
+            self.progress["value"] = 0
+            self.rec_btn.config(state="normal")
+            self._set_status(self.t("update_failed", message=event[1]))
+            self._refresh_banner()
 
     def run(self) -> None:
         self.root.mainloop()

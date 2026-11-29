@@ -4,6 +4,17 @@ All notable changes to Transcripto are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-11-30
+
+### Added
+- Update check: at startup Transcripto asks GitHub for the latest release and shows a banner
+  when a newer version is out (can be turned off in Settings; "Check now" button there too).
+- One-click update for the installed app: downloads the new installer, verifies its SHA-256
+  checksum, installs it silently and reopens Transcripto. Portable and source installs open
+  the release page instead.
+
+> Upgrading from 0.2.0: install this version once by hand; later updates are one click.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added

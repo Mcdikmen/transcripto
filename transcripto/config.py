@@ -61,6 +61,7 @@ class Config:
     recordings_dir: Path = field(default_factory=lambda: DEFAULT_RECORDINGS_DIR)
     delete_audio_after: bool = True
     ui_language: str = "auto"
+    check_updates: bool = True
 
 
 def _toml_str(value: str) -> str:
@@ -96,6 +97,10 @@ delete_audio_after = {"true" if cfg.delete_audio_after else "false"}
 [ui]
 # Interface language: "auto" follows the system language, or "en", "tr", ...
 language = {_toml_str(cfg.ui_language)}
+
+[updates]
+# Look for a new release on GitHub at startup (one anonymous request, nothing is uploaded)
+check = {"true" if cfg.check_updates else "false"}
 """
 
 
@@ -129,6 +134,7 @@ def load_config() -> Config:
     tr = raw.get("transcription", {})
     out = raw.get("output", {})
     ui = raw.get("ui", {})
+    upd = raw.get("updates", {})
     cfg = Config(
         model=tr.get("model", Config.model),
         language=tr.get("language", Config.language),
@@ -136,6 +142,7 @@ def load_config() -> Config:
         beam_size=int(tr.get("beam_size", Config.beam_size)),
         delete_audio_after=bool(out.get("delete_audio_after", Config.delete_audio_after)),
         ui_language=ui.get("language", Config.ui_language),
+        check_updates=bool(upd.get("check", Config.check_updates)),
     )
     if out.get("transcripts_dir"):
         cfg.transcripts_dir = Path(out["transcripts_dir"]).expanduser()

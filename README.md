@@ -16,6 +16,7 @@ saves a clean `.md` file.
 - **99 languages.** Auto-detect or pick one. The app itself is in English or Turkish (switch in Settings), and more languages can be added.
 - **GPU-accelerated.** Fast on NVIDIA GPUs; falls back to the CPU automatically.
 - **Simple installer.** Download one `Setup.exe`; no Python needed.
+- **One-click updates.** Transcripto tells you when a new version is out and updates itself.
 
 ## Example output
 
@@ -85,7 +86,7 @@ Transcripto.exe --transcribe interview.mp3 --language en
 ## Settings
 
 Click **⚙ Settings** to change the app language, the transcripts and recordings folders,
-whether audio is deleted after transcription, the speech model and CPU/GPU. Everything is
+whether audio is deleted after transcription, the speech model, CPU/GPU and update checks. Everything is
 stored in `%APPDATA%\Transcripto\config.toml`:
 
 | Key | Default | Meaning |
@@ -97,6 +98,14 @@ stored in `%APPDATA%\Transcripto\config.toml`:
 | `output.recordings_dir` | `Documents\Transcripto\recordings` | temporary audio while transcribing |
 | `output.delete_audio_after` | `true` | delete the WAVs once transcribed |
 | `ui.language` | `auto` | interface language |
+| `updates.check` | `true` | look for a new release on GitHub at startup |
+
+## Updates
+
+At startup Transcripto makes one anonymous request to the GitHub Releases API to see whether
+a newer version exists. If so, a banner offers **Update now**: the installer is downloaded,
+checked against its SHA-256 checksum, installed silently and Transcripto reopens. Portable
+copies get a **Download** button that opens the release page. Turn the check off in Settings.
 
 ## Tips
 
@@ -113,6 +122,9 @@ countries** (for example under Turkish Penal Code art. 133, in many US states an
 GDPR). Always tell participants you are taking AI-assisted notes. Transcripto keeps
 everything on your computer and deletes the audio after transcription by default, but you are
 responsible for how you use it.
+
+Apart from the one-time model download (Hugging Face), the optional GPU libraries (PyPI) and
+the update check (GitHub), Transcripto makes no network requests. There is no telemetry.
 
 ## Adding a UI language
 

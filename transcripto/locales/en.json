@@ -60,5 +60,19 @@
   "save": "Save",
   "cancel": "Cancel",
   "version": "Version {version}",
-  "folder_error": "Cannot use this folder: {message}"
+  "folder_error": "Cannot use this folder: {message}",
+  "settings_updates": "Updates",
+  "settings_check_updates": "Check for updates at startup",
+  "update_check_now": "Check now",
+  "update_checking": "Checking for updates…",
+  "update_latest": "You have the latest version ({version}).",
+  "update_check_failed": "Could not check for updates: {message}",
+  "update_available": "Transcripto {version} is available.",
+  "update_now": "Update now",
+  "update_download": "Download",
+  "update_whats_new": "What's new",
+  "update_downloading": "Downloading the update… {percent}%",
+  "update_installing": "Installing the update. Transcripto will reopen in a moment…",
+  "update_busy": "Finish the recording and transcription before updating.",
+  "update_failed": "Update failed: {message}"
 }

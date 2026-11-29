@@ -32,7 +32,12 @@ RTX 2060 seviyesinde bir ekran kartında 1 saatlik kayıt yaklaşık 3-6 dakikad
 
 ## Ayarlar
 **⚙ Ayarlar**'dan uygulama dilini, transkript ve kayıt klasörlerini, ses dosyalarının silinip
-silinmeyeceğini, konuşma modelini ve CPU/GPU seçimini değiştirebilirsin.
+silinmeyeceğini, konuşma modelini, CPU/GPU seçimini ve güncelleme denetimini değiştirebilirsin.
+
+## Güncellemeler
+Transcripto açılışta GitHub'a tek bir anonim istek atarak yeni sürüm olup olmadığına bakar.
+Yeni sürüm varsa çıkan banttaki **Şimdi güncelle**'ye basman yeterli: kurulum dosyası indirilir,
+SHA-256 özeti doğrulanır, sessizce kurulur ve Transcripto yeniden açılır. Ayarlar'dan kapatılabilir.
 
 ## İpuçları
 - **En temiz sonuç kulaklıkla alınır.** Hoparlörle karşı tarafın sesi mikrofona da girer; Transcripto bu

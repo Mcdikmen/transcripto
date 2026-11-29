@@ -60,5 +60,19 @@
   "save": "Kaydet",
   "cancel": "İptal",
   "version": "Sürüm {version}",
-  "folder_error": "Bu klasör kullanılamıyor: {message}"
+  "folder_error": "Bu klasör kullanılamıyor: {message}",
+  "settings_updates": "Güncellemeler",
+  "settings_check_updates": "Açılışta güncellemeleri denetle",
+  "update_check_now": "Şimdi denetle",
+  "update_checking": "Güncellemeler denetleniyor…",
+  "update_latest": "En güncel sürümü kullanıyorsun ({version}).",
+  "update_check_failed": "Güncelleme denetlenemedi: {message}",
+  "update_available": "Transcripto {version} çıktı.",
+  "update_now": "Şimdi güncelle",
+  "update_download": "İndir",
+  "update_whats_new": "Yenilikler",
+  "update_downloading": "Güncelleme indiriliyor… %{percent}",
+  "update_installing": "Güncelleme kuruluyor. Transcripto birazdan yeniden açılacak…",
+  "update_busy": "Güncellemeden önce kaydın ve transkriptin bitmesini bekle.",
+  "update_failed": "Güncelleme başarısız: {message}"
 }

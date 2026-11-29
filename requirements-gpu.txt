@@ -1,4 +1,4 @@
 # NVIDIA GPU acceleration (CUDA 12 runtime libraries for CTranslate2). Installed automatically by setup.bat
 # when an NVIDIA driver is detected.
 nvidia-cublas-cu12
-nvidia-cudnn-cu12>=9,<10
+nvidia-cudnn-cu12>=9.28.1.4,<10

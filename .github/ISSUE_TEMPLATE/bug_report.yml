@@ -1,0 +1,50 @@
+name: Bug report
+description: Something does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Do not attach recordings or transcripts of real meetings**:
+        they contain other people's voices and words.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Transcripto version
+      description: Shown at the bottom of the Settings window.
+      placeholder: "0.3.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - Installer (Setup.exe)
+        - Portable zip
+        - From source (setup.bat)
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 23H2"
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU
+      placeholder: "NVIDIA RTX 3060 / none"
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Relevant lines from `Documents\Transcripto\transcripto.log`. Remove anything private.
+      render: text

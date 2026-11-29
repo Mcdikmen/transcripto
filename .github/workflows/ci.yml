@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Byte-compile everything
+        run: python -m compileall -q transcripto packaging scripts
+
+      - name: Locale files have the same keys as en.json
+        shell: python
+        run: |
+          import json, pathlib, sys
+          d = pathlib.Path("transcripto/locales")
+          en = set(json.loads((d / "en.json").read_text(encoding="utf-8")))
+          bad = False
+          for f in sorted(d.glob("*.json")):
+              keys = set(json.loads(f.read_text(encoding="utf-8")))
+              missing, extra = en - keys, keys - en
+              if missing or extra:
+                  bad = True
+                  print(f"{f.name}: missing {sorted(missing)} extra {sorted(extra)}")
+          sys.exit(1 if bad else 0)
+
+      - name: Import every module and render a transcript
+        shell: python
+        run: |
+          import tempfile, time
+          from pathlib import Path
+          import transcripto.app, transcripto.updater, transcripto.cuda_libs, transcripto.__main__
+          from transcripto.i18n import Translator, available_ui_languages
+          from transcripto.transcriber import Segment, Transcript, drop_echo
+          from transcripto.writer import write_markdown
+          segs = drop_echo([Segment(0, 2, "other", "we should ship the release on friday"),
+                            Segment(0.5, 2.5, "me", "we should ship the release on friday"),
+                            Segment(3, 4, "me", "sounds good to me")])
+          assert [s.text for s in segs] == ["we should ship the release on friday", "sounds good to me"], segs
+          for lang in available_ui_languages():
+              out = write_markdown(Transcript(segs, "en", "test", "cpu"), title="", started_at=time.time(),
+                                   duration=60, mic_only=False, out_dir=Path(tempfile.mkdtemp()), t=Translator(lang))
+              print(lang, out.name)

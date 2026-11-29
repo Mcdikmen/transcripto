@@ -43,6 +43,8 @@ jobs:
 
       - name: Import every module and render a transcript
         shell: python
+        env:
+          PYTHONPATH: ${{ github.workspace }}  # the step's script runs from a temp folder
         run: |
           import tempfile, time
           from pathlib import Path

@@ -52,9 +52,16 @@ def is_newer(candidate: str, current: str = __version__) -> bool:
     return parse_version(candidate) > parse_version(current)
 
 
+def uninstaller() -> Path | None:
+    """Inno Setup's uninstaller next to the installed .exe; None for portable/source runs."""
+    if not FROZEN:
+        return None
+    return next(iter(sorted(APP_DIR.glob("unins*.exe"))), None)
+
+
 def can_self_update() -> bool:
-    """True for the installed .exe (Inno Setup puts its uninstaller next to it)."""
-    return FROZEN and any(APP_DIR.glob("unins*.exe"))
+    """True for the installed .exe (as opposed to the portable zip or a source checkout)."""
+    return uninstaller() is not None
 
 
 def _request(url: str, accept: str = "application/vnd.github+json"):

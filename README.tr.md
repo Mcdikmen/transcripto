@@ -19,6 +19,10 @@ dosyası olarak kaydedilir.
 Kurulum dosyası dijital olarak imzalı olmadığı için Windows SmartScreen uyarı verebilir:
 *Ek bilgi → Yine de çalıştır*'a tıkla.
 
+**Kaldırmak için** Ayarlar'daki **Kaldır…** düğmesini, Başlat menüsündeki kaldırma
+kısayolunu ya da Windows *Ayarlar → Uygulamalar*'ı kullanabilirsin. Ayarların, indirilen modelin ve
+GPU kütüphanelerinin de silinip silinmeyeceği sorulur; transkriptlerin hiçbir zaman silinmez.
+
 Kaynak koddan çalıştırmak için Python 3.11+ kurup **`setup.bat`** dosyasına çift tıkla.
 
 ## Kullanım

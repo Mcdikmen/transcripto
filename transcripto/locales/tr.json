@@ -74,5 +74,7 @@
   "update_downloading": "Güncelleme indiriliyor… %{percent}",
   "update_installing": "Güncelleme kuruluyor. Transcripto birazdan yeniden açılacak…",
   "update_busy": "Güncellemeden önce kaydın ve transkriptin bitmesini bekle.",
-  "update_failed": "Güncelleme başarısız: {message}"
+  "update_failed": "Güncelleme başarısız: {message}",
+  "uninstall": "Kaldır…",
+  "uninstall_confirm": "Transcripto bu bilgisayardan kaldırılsın mı?\n\nTranskriptlerin silinmez. Ayarların ve indirilen modelin de silinip silinmeyeceği ayrıca sorulacak."
 }

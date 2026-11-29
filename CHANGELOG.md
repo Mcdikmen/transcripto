@@ -4,6 +4,13 @@ All notable changes to Transcripto are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-11-30
+
+### Added
+- "Uninstall Transcripto" shortcut in the Start menu and an **Uninstall…** button in Settings.
+- The uninstaller offers to remove the settings, the downloaded speech model, the GPU
+  libraries and the log as well. Transcripts are always kept.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added

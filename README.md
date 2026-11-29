@@ -61,6 +61,12 @@ On a slow machine, pick the `small` or `medium` model in **Settings**.
 Windows SmartScreen may warn about an unknown publisher because the installer is not code-signed.
 Click *More info → Run anyway*.
 
+### Uninstall
+
+Use **Settings → Uninstall…**, the *Uninstall Transcripto* Start menu entry, or Windows
+*Settings → Apps*. You will be asked whether to also remove the settings, the downloaded
+model and the GPU libraries. Your transcripts are never deleted.
+
 ### Run from source
 
 Needs Python 3.11+. Double-click **`setup.bat`**: it creates a virtual environment, installs

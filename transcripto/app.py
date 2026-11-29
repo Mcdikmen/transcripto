@@ -196,6 +196,8 @@ class SettingsDialog(tk.Toplevel):
         foot = ttk.Frame(frm)
         foot.grid(row=row, column=0, columnspan=3, sticky="ew", pady=(14, 0))
         ttk.Label(foot, text=t("version", version=__version__), foreground="#777").pack(side="left")
+        if updater.uninstaller():
+            ttk.Button(foot, text=t("uninstall"), command=app.uninstall).pack(side="left", padx=(10, 0))
         ttk.Button(foot, text=t("cancel"), command=self.destroy).pack(side="right")
         ttk.Button(foot, text=t("save"), command=self._save).pack(side="right", padx=(0, 6))
 
@@ -501,6 +503,20 @@ class App:
                 self.events.put(("update_failed", str(exc)))
 
         threading.Thread(target=run, name="update-download", daemon=True).start()
+
+    def uninstall(self) -> None:
+        exe = updater.uninstaller()
+        if exe is None:
+            return
+        parent = self.settings if self.settings is not None and self.settings.winfo_exists() else self.root
+        if self.recorder.active or self.worker.busy or any(j is not PREFETCH for j in list(self.worker.jobs.queue)):
+            messagebox.showinfo(self.t("uninstall"), self.t("update_busy"), parent=parent)
+            return
+        if not messagebox.askyesno(self.t("uninstall"), self.t("uninstall_confirm"), parent=parent):
+            return
+        log.info("Starting uninstaller %s", exe)
+        os.startfile(str(exe))  # ShellExecute: lets an all-users install raise its UAC prompt
+        self.root.after(300, self.root.destroy)
 
     def _refresh_settings_update(self) -> None:
         if self.settings is not None and self.settings.winfo_exists():

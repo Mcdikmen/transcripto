@@ -74,5 +74,7 @@
   "update_downloading": "Downloading the update… {percent}%",
   "update_installing": "Installing the update. Transcripto will reopen in a moment…",
   "update_busy": "Finish the recording and transcription before updating.",
-  "update_failed": "Update failed: {message}"
+  "update_failed": "Update failed: {message}",
+  "uninstall": "Uninstall…",
+  "uninstall_confirm": "Uninstall Transcripto from this computer?\n\nYour transcripts are kept. You will be asked whether to remove the settings and the downloaded model too."
 }

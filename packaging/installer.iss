@@ -52,7 +52,12 @@ Type: filesandordirs; Name: "{app}\_internal"
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
+Name: "{autoprograms}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+
+[CustomMessages]
+english.RemoveUserData=Also remove Transcripto's settings, the downloaded speech model and the GPU libraries?%n%nYour transcripts are kept.
+turkish.RemoveUserData=Transcripto'nun ayarları, indirilen konuşma modeli ve GPU kütüphaneleri de silinsin mi?%n%nTranskriptlerin silinmez.
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
@@ -66,4 +71,47 @@ begin
   Result := WizardSilent and (ExpandConstant('{param:relaunch|0}') = '1');
 end;
 
-// Transcripts, settings, the downloaded model and GPU libraries are user data and are kept on uninstall.
+// ---- Uninstall: transcripts are always kept; the rest is removed only when the user agrees ----
+
+function HubCacheDir: String;
+begin
+  Result := GetEnv('HF_HUB_CACHE');
+  if Result = '' then
+  begin
+    if GetEnv('HF_HOME') <> '' then
+      Result := AddBackslash(GetEnv('HF_HOME')) + 'hub'
+    else
+      Result := ExpandConstant('{%USERPROFILE}') + '\.cache\huggingface\hub';
+  end;
+end;
+
+// Whisper models live in the shared Hugging Face cache; delete only faster-whisper ones.
+procedure DeleteWhisperModels;
+var
+  Hub: String;
+  Rec: TFindRec;
+begin
+  Hub := HubCacheDir;
+  if FindFirst(AddBackslash(Hub) + 'models--*faster-whisper-*', Rec) then
+  try
+    repeat
+      if (Rec.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0 then
+        DelTree(AddBackslash(Hub) + Rec.Name, True, True, True);
+    until not FindNext(Rec);
+  finally
+    FindClose(Rec);
+  end;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if (CurUninstallStep = usPostUninstall) and not UninstallSilent then
+    if MsgBox(CustomMessage('RemoveUserData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+    begin
+      DelTree(ExpandConstant('{userappdata}\Transcripto'), True, True, True);    // settings
+      DelTree(ExpandConstant('{localappdata}\Transcripto'), True, True, True);   // GPU libraries
+      DelTree(AddBackslash(GetTempDir) + 'Transcripto-update', True, True, True); // update downloads
+      DeleteFile(ExpandConstant('{userdocs}\Transcripto\transcripto.log'));
+      DeleteWhisperModels;
+    end;
+end;
